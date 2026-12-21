@@ -145,7 +145,7 @@ export const checkAnyPermission = (
 /**
  * Higher-order middleware that checks if a user has warehouse access for a specific product
  * This ensures users can only access products from their assigned warehouse
- * However, users with CHOSE_PRODUCT permission can access products from any warehouse
+ * However, users with LOAD_ANY_WAREHOUSE permission can access products from any warehouse
  * @returns Express middleware function
  */
 export const checkWarehouseAccess = () => {
@@ -163,11 +163,11 @@ export const checkWarehouseAccess = () => {
       // Get user's roleId from the request
       const { roleId } = req.user;
 
-      // If roleId exists, check if user has CHOSE_PRODUCT permission for override
+      // If roleId exists, check if user has LOAD_ANY_WAREHOUSE permission for override
       if (roleId) {
         const permission = await permissionService.findPermissionByResourceAndAction(
           'shipment',
-          'CHOSE_PRODUCT' as PERMISSION_ACTION,
+          PERMISSION_ACTION.LOAD_ANY_WAREHOUSE,
         );
 
         if (permission) {

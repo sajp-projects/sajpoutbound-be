@@ -69,7 +69,6 @@ async function main() {
       PERMISSION_ACTION.VERIFY_PLATE_MANUAL,
       PERMISSION_ACTION.CHANGE_CUSTOMER,
       PERMISSION_ACTION.REVISE_DO,
-      PERMISSION_ACTION.CHOSE_PRODUCT,
       PERMISSION_ACTION.UPDATE_TALLY,
       PERMISSION_ACTION.UPDATE_KENEK,
       PERMISSION_ACTION.TRANSFER_ITEMS,
@@ -78,6 +77,7 @@ async function main() {
       PERMISSION_ACTION.UPDATE_WEIGHING_METHOD,
       PERMISSION_ACTION.MANUAL_WEIGHING_OVERRIDE,
       PERMISSION_ACTION.LOAD_ITEMS,
+      PERMISSION_ACTION.LOAD_ANY_WAREHOUSE,
     ]);
 
     // Resources that support soft deletion (unarchiving)
@@ -96,12 +96,12 @@ async function main() {
       ],
       [PERMISSION_ACTION.REVISE_DO, 'Mengizinkan untuk merevisi DO setelah pengiriman di proses'],
       [
-        PERMISSION_ACTION.CHOSE_PRODUCT,
-        'Mengizinkan untuk muat barang pengiriman dari gudang manapun',
+        PERMISSION_ACTION.LOAD_ITEMS,
+        'Mengizinkan untuk muat barang dan batal muat pada pengiriman',
       ],
       [
-        PERMISSION_ACTION.LOAD_ITEMS,
-        'Mengizinkan untuk muat barang dan batal muat barang pada pengiriman',
+        PERMISSION_ACTION.LOAD_ANY_WAREHOUSE,
+        'Mengizinkan untuk muat barang dari semua gudang, tidak hanya gudang pengguna (perlu LOAD_ITEMS)',
       ],
       [PERMISSION_ACTION.UNARCHIVE, 'Mengizinkan untuk mengembalikan data yang telah diarsipkan'],
       [PERMISSION_ACTION.READ_ARCHIVED, 'Mengizinkan untuk melihat data yang telah diarsipkan'],
@@ -134,8 +134,8 @@ async function main() {
       [PERMISSION_ACTION.VERIFY_PLATE_MANUAL, 'memverifikasi plat manual'],
       [PERMISSION_ACTION.CHANGE_CUSTOMER, 'mengubah pelanggan'],
       [PERMISSION_ACTION.REVISE_DO, 'merevisi DO'],
-      [PERMISSION_ACTION.CHOSE_PRODUCT, 'memilih produk'],
       [PERMISSION_ACTION.LOAD_ITEMS, 'muat barang'],
+      [PERMISSION_ACTION.LOAD_ANY_WAREHOUSE, 'muat dari semua gudang'],
       [PERMISSION_ACTION.UNARCHIVE, 'mengembalikan arsip'],
       [PERMISSION_ACTION.READ_ARCHIVED, 'melihat arsip'],
       [PERMISSION_ACTION.TRANSFER_ITEMS, 'transfer item'],
