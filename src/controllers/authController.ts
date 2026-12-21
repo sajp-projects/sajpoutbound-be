@@ -3,8 +3,24 @@ import bcrypt from '../lib/bcrypt';
 import jwt from '../lib/jwt';
 import { CustomError } from '../middlewares/error';
 import { loginUserSchema, UserLoginInput } from '../schemas/user';
+import roleWorkHourService from '../services/roleWorkHourService';
 import userService from '../services/userService';
 import { success } from '../types/response';
+
+/**
+ * Throws when the user's role is restricted to work hours and it is currently outside them.
+ */
+const assertWithinWorkHours = async (roleId: string | null | undefined) => {
+  const access = await roleWorkHourService.checkAccessNow(roleId);
+
+  if (!access.allowed) {
+    throw new CustomError({
+      message: access.message,
+      errorCode: 'DI_LUAR_JAM_KERJA',
+      status: 403,
+    });
+  }
+};
 
 /**
  * Authentication controller for handling user login and related operations
@@ -42,6 +58,9 @@ export default {
           status: 401,
         });
       }
+
+      // Block login outside the role's work hours (jam kerja)
+      await assertWithinWorkHours(user.roleId);
 
       // Generate JWT access token (short-lived, 30s)
       const accessToken = jwt.generateAccessToken({
@@ -146,6 +165,10 @@ export default {
           status: 401,
         });
       }
+
+      // Access tokens last ~30s, so checking here ends active sessions shortly
+      // after the role's work hours end
+      await assertWithinWorkHours(user.roleId);
 
       // Generate new access token
       const accessToken = jwt.generateAccessToken({

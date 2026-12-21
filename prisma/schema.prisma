@@ -54,13 +54,35 @@ model UserLog {
 }
 
 model Role {
-  id              String           @id @default(uuid())
-  name            String           @unique
-  description     String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  rolePermissions RolePermission[]
-  users           User[]
+  id               String           @id @default(uuid())
+  name             String           @unique
+  description      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  /// When true, users of this role can only log in during the hours in `workHours`.
+  /// When false, there is no time restriction.
+  workHoursEnabled Boolean          @default(false)
+  rolePermissions  RolePermission[]
+  users            User[]
+  workHours        RoleWorkHour[]
+}
+
+/// A time window (Asia/Jakarta) in which users of a role may use the system.
+/// If endTime <= startTime the window runs past midnight into the next day.
+model RoleWorkHour {
+  id        String   @id @default(uuid())
+  roleId    String
+  /// ISO weekday: 1 = Senin ... 7 = Minggu
+  dayOfWeek Int
+  /// "HH:mm", 00:00 - 23:59
+  startTime String   @db.VarChar(5)
+  /// "HH:mm", 00:00 - 24:00
+  endTime   String   @db.VarChar(5)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@index([roleId, dayOfWeek])
 }
 
 model Permission {
@@ -486,6 +508,7 @@ enum PERMISSION_ACTION {
   CANCEL_ITEMS
   UPDATE_WEIGHING_METHOD
   MANUAL_WEIGHING_OVERRIDE
+  LOAD_ITEMS
 }
 
 enum STATUS {

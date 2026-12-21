@@ -77,6 +77,7 @@ async function main() {
       PERMISSION_ACTION.CANCEL_ITEMS,
       PERMISSION_ACTION.UPDATE_WEIGHING_METHOD,
       PERMISSION_ACTION.MANUAL_WEIGHING_OVERRIDE,
+      PERMISSION_ACTION.LOAD_ITEMS,
     ]);
 
     // Resources that support soft deletion (unarchiving)
@@ -97,6 +98,10 @@ async function main() {
       [
         PERMISSION_ACTION.CHOSE_PRODUCT,
         'Mengizinkan untuk muat barang pengiriman dari gudang manapun',
+      ],
+      [
+        PERMISSION_ACTION.LOAD_ITEMS,
+        'Mengizinkan untuk muat barang dan batal muat barang pada pengiriman',
       ],
       [PERMISSION_ACTION.UNARCHIVE, 'Mengizinkan untuk mengembalikan data yang telah diarsipkan'],
       [PERMISSION_ACTION.READ_ARCHIVED, 'Mengizinkan untuk melihat data yang telah diarsipkan'],
@@ -130,6 +135,7 @@ async function main() {
       [PERMISSION_ACTION.CHANGE_CUSTOMER, 'mengubah pelanggan'],
       [PERMISSION_ACTION.REVISE_DO, 'merevisi DO'],
       [PERMISSION_ACTION.CHOSE_PRODUCT, 'memilih produk'],
+      [PERMISSION_ACTION.LOAD_ITEMS, 'muat barang'],
       [PERMISSION_ACTION.UNARCHIVE, 'mengembalikan arsip'],
       [PERMISSION_ACTION.READ_ARCHIVED, 'melihat arsip'],
       [PERMISSION_ACTION.TRANSFER_ITEMS, 'transfer item'],

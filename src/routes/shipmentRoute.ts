@@ -41,7 +41,7 @@ router.patch(
   shipmentController.reviseDeliveryOrderAfterWeighing,
 );
 
-// Chosen products routes
+// Chosen products routes (Muat Barang / Batal Muat use LOAD_ITEMS)
 router.get(
   '/:shipmentId/choosen-product',
   checkPermission('shipment', PERMISSION_ACTION.READ),
@@ -50,7 +50,7 @@ router.get(
 
 router.post(
   '/:shipmentId/choosen-product',
-  checkPermission('shipment', PERMISSION_ACTION.UPDATE),
+  checkPermission('shipment', PERMISSION_ACTION.LOAD_ITEMS),
   checkWarehouseAccess(),
   checkShipmentNotArchived,
   shipmentController.chooseProductForShipment,
@@ -58,7 +58,7 @@ router.post(
 
 router.post(
   '/:shipmentId/choosen-product-selective',
-  checkPermission('shipment', PERMISSION_ACTION.UPDATE),
+  checkPermission('shipment', PERMISSION_ACTION.LOAD_ITEMS),
   checkWarehouseAccess(),
   checkShipmentNotArchived,
   shipmentController.chooseProductSelectiveForShipment,
@@ -66,7 +66,7 @@ router.post(
 
 router.delete(
   '/:shipmentId/choosen-product/:productId',
-  checkPermission('shipment', PERMISSION_ACTION.UPDATE),
+  checkPermission('shipment', PERMISSION_ACTION.LOAD_ITEMS),
   checkWarehouseAccess(),
   checkShipmentNotArchived,
   shipmentController.deleteChosenProduct,

@@ -1,14 +1,18 @@
 import { Prisma } from '@prisma/client';
 import { NextFunction, Request, Response } from 'express';
 import { CustomError } from '../middlewares/error';
+import { findWorkHoursProblem } from '../lib/workHours';
 import {
   RoleCreateInput,
   RoleUpdateInput,
+  RoleWorkHoursInput,
   createRoleSchema,
   roleIdSchema,
   updateRoleSchema,
+  updateRoleWorkHoursSchema,
 } from '../schemas/role';
 import roleService from '../services/roleService';
+import roleWorkHourService from '../services/roleWorkHourService';
 import { success } from '../types/response';
 
 export default {
@@ -174,6 +178,72 @@ export default {
         });
       }
 
+      next(error);
+    }
+  },
+
+  async getRoleWorkHours(req: Request<{ id: string }>, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params;
+
+      await roleIdSchema.validateAsync({ id });
+
+      const workHours = await roleWorkHourService.getWorkHours(id);
+
+      if (!workHours) {
+        throw new CustomError({
+          message: 'Peran tidak ditemukan',
+          errorCode: 'PERAN_TIDAK_DITEMUKAN',
+          status: 404,
+        });
+      }
+
+      res.status(200).json(success(workHours));
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async updateRoleWorkHours(
+    req: Request<{ id: string }, unknown, RoleWorkHoursInput>,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const { id } = req.params;
+
+      await roleIdSchema.validateAsync({ id });
+
+      const existingRole = await roleService.getRoleById(id);
+
+      if (!existingRole) {
+        throw new CustomError({
+          message: 'Peran tidak ditemukan',
+          errorCode: 'PERAN_TIDAK_DITEMUKAN',
+          status: 404,
+        });
+      }
+
+      const validated: RoleWorkHoursInput = await updateRoleWorkHoursSchema.validateAsync(req.body);
+
+      const problem = findWorkHoursProblem(validated.windows);
+
+      if (problem) {
+        throw new CustomError({
+          message: problem,
+          errorCode: 'JAM_KERJA_TIDAK_VALID',
+          status: 400,
+        });
+      }
+
+      const workHours = await roleWorkHourService.setWorkHours(
+        id,
+        validated.enabled,
+        validated.windows,
+      );
+
+      res.status(200).json(success(workHours));
+    } catch (error) {
       next(error);
     }
   },

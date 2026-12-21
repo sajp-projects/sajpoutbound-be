@@ -1,5 +1,6 @@
 import { Role } from '@prisma/client';
 import Joi from 'joi';
+import { END_TIME_PATTERN, START_TIME_PATTERN } from '../lib/workHours';
 import { createResourceIdSchema } from './base';
 
 export type RoleCreateInput = Pick<Role, 'name' | 'description'>;
@@ -45,3 +46,56 @@ export const updateRoleSchema = Joi.object({
   });
 
 export const roleIdSchema = createResourceIdSchema('Role');
+
+export interface RoleWorkHoursInput {
+  enabled: boolean;
+  windows: {
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+  }[];
+}
+
+const workHourWindowSchema = Joi.object({
+  dayOfWeek: Joi.number().integer().min(1).max(7).required().messages({
+    'number.base': 'Hari harus berupa angka 1 (Senin) sampai 7 (Minggu)',
+    'number.integer': 'Hari harus berupa angka 1 (Senin) sampai 7 (Minggu)',
+    'number.min': 'Hari harus berupa angka 1 (Senin) sampai 7 (Minggu)',
+    'number.max': 'Hari harus berupa angka 1 (Senin) sampai 7 (Minggu)',
+    'any.required': 'Hari wajib diisi',
+  }),
+  startTime: Joi.string().pattern(START_TIME_PATTERN).required().messages({
+    'string.base': 'Jam mulai harus berupa teks',
+    'string.empty': 'Jam mulai wajib diisi',
+    'string.pattern.base': 'Jam mulai harus berformat HH:mm (00:00 - 23:59)',
+    'any.required': 'Jam mulai wajib diisi',
+  }),
+  endTime: Joi.string().pattern(END_TIME_PATTERN).required().messages({
+    'string.base': 'Jam selesai harus berupa teks',
+    'string.empty': 'Jam selesai wajib diisi',
+    'string.pattern.base': 'Jam selesai harus berformat HH:mm (00:00 - 24:00)',
+    'any.required': 'Jam selesai wajib diisi',
+  }),
+});
+
+export const updateRoleWorkHoursSchema = Joi.object({
+  enabled: Joi.boolean().required().messages({
+    'boolean.base': 'Status pembatasan jam kerja harus berupa boolean',
+    'any.required': 'Status pembatasan jam kerja wajib diisi',
+  }),
+  windows: Joi.array()
+    .items(workHourWindowSchema)
+    .max(70)
+    .required()
+    .when('enabled', {
+      is: true,
+      then: Joi.array().min(1),
+    })
+    .messages({
+      'array.base': 'Jam kerja harus berupa daftar',
+      'array.min':
+        'Tambahkan minimal satu jam kerja, atau nonaktifkan pembatasan jam kerja agar peran bisa akses kapan saja',
+      'array.max': 'Jam kerja tidak boleh lebih dari {#limit} baris',
+      'any.required': 'Jam kerja wajib diisi',
+    }),
+});
